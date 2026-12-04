@@ -93,5 +93,11 @@ python3 main.py < snapshot.json   # local test: answer on stdout
 ```
 
 The grader runs it per case with `/input/<id>.in` mounted and collects
-`/output/<id>.out`. Runtime is well under the 2 s cap (~0.1 s per case);
-output is deterministic (ties broken by game id).
+`/output/<id>.out`. The input/output directories can be overridden with
+the `MAKEFUN_INPUT_DIR` / `MAKEFUN_OUTPUT_DIR` environment variables
+(the kit's local process driver passes the mounts that way); the
+`/input` and `/output` paths remain the fallback. A malformed snapshot
+(a non-object payload, or a missing/non-list `games` field) is answered
+with an empty ranking instead of raising, so one bad input file can
+never abort the whole batch run. Runtime is well under the 2 s cap
+(~0.1 s per case); output is deterministic (ties broken by game id).

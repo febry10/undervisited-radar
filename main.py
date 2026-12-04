@@ -32,7 +32,10 @@ passed, the worked example answered exactly):
    no-breakout week shows at most one fluky candidate, and its total
    probability mass stays low).
 
-Deterministic, stdlib only, no network, no randomness.
+Deterministic, stdlib only, no network, no randomness. Malformed
+snapshots (a non-object payload, or a missing/non-list "games" field)
+are answered with an empty ranking instead of raising, so one bad
+input file can never abort the whole batch run.
 """
 
 import json
@@ -193,7 +196,13 @@ def breakout_prob(feats):
 
 
 def rank_snapshot(snapshot):
+    # Defensive guard: a malformed snapshot ranks as "no breakout"
+    # rather than crashing the batch over every case in /input.
+    if not isinstance(snapshot, dict):
+        return []
     games = snapshot.get("games", [])
+    if not isinstance(games, list):
+        return []
     drift = platform_drift(games)
     scored = []
     for game in games:
