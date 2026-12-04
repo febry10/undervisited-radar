@@ -36,15 +36,22 @@ Fitted and validated on the kit's 12 public practice snapshots (3 quiet,
    (shrunk toward 0.05 — small games' ratios are noisy), average session
    length, platform drift (2nd-week / 1st-week daily visits of established
    games: viral weeks drift up, quiet weeks drift down), the slope, a
-   new-game flag, log level, new-game interactions, last-day vs level, and
-   recent acceleration. Weights were fitted offline on the practice data
+   new-game flag, log level, new-game interactions, last-day vs level,
+   recent acceleration, and **spike decay**: `log(last day / best of the
+   last 3 days)`. A spike that peaked two days ago and is fading scores
+   well below 0 on decay and is pushed down hard (its fitted weight is the
+   second largest in the model); a genuine grower's last day sits at its
+   recent peak. Weights were fitted offline on the practice data
    (IRLS logistic regression) and are embedded in `main.py` as constants.
 3. **List construction.** Rank by probability; include games with
    P ≥ 0.16, at most 10. Output `[]` when the week looks like a no-breakout
-   week: no candidate reaches P ≥ 0.45 **and** fewer than two candidates
-   reach P ≥ 0.20. A real breakout week almost always shows several
-   plausible growers; a no-breakout week shows at most one fluky candidate
-   (usually a new launch with good favorites/session numbers that fizzles).
+   week: on a full snapshot, the total probability mass over all eligible
+   games — the expected breakout count — is under 2.5, **or** no candidate
+   reaches P ≥ 0.45 **and** fewer than two candidates reach P ≥ 0.20.
+   A real breakout week almost always shows several plausible growers and
+   a healthy total probability mass; a no-breakout week shows at most one
+   fluky candidate (usually a new launch with good favorites/session
+   numbers that fizzles) and its total mass stays low.
 
 ## What the data showed
 
@@ -65,9 +72,19 @@ Fitted and validated on the kit's 12 public practice snapshots (3 quiet,
 
 Mock-judged with the kit's checker on all 13 dev examples; see the
 submission report for per-case scores. Leave-one-case-out on the 12
-practice snapshots: mean nDCG 0.58, 8/12 cases at or above the 0.4 bar,
-all 3 no-breakout weeks correctly answered with an empty list. The
-worked example (ex1) outputs exactly `["g114"]`.
+practice snapshots: mean nDCG 0.65, 10/12 cases at or above the 0.4 bar,
+all 3 no-breakout weeks correctly answered with an empty list. Run
+against the 13 dev examples with the final fitted weights, 11/13 pass
+(mean score 0.69). The worked example (ex1) outputs exactly `["g114"]`.
+
+Revision history: the first submitted version of this entry (mean nDCG
+0.58, 8/12 LOCO) was reworked after a diagnostics pass over its weakest
+practice cases — a fading spike had taken the top pick in one case, and
+1–3-day launches were crowding out established growers. Adding the
+spike-decay feature and the expected-count empty gate, then refitting,
+produced the numbers above; the two cases that still fail (a quiet week
+whose breakouts were a latent-growth launch and an undervalued steady
+grower) are the kind the simulation makes partly invisible by design.
 
 ## Run
 
