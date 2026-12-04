@@ -225,8 +225,11 @@ def read_snapshot(path):
 
 
 def main():
-    input_dir = "/input"
-    output_dir = "/output"
+    # The grader mounts the case at /input and collects /output; its
+    # local (process) driver passes the same mounts as environment
+    # variables instead, so honour those first when they are set.
+    input_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     if os.path.isdir(input_dir):
         os.makedirs(output_dir, exist_ok=True)
         names = sorted(
